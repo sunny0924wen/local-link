@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+<title>Local Link</title>
+<style>
+  :root{
+    --text:#1d1d1f;
+    --muted:#86868b;
+    --accent:#0071e3;
+    --accent-h:#0077ed;
+    --ok:#34c759;
+    --err:#ff3b30;
+    --card:rgba(255,255,255,.66);
+    --brd:rgba(0,0,0,.07);
+    --brd-soft:rgba(0,0,0,.05);
+    --shadow:0 2px 10px rgba(0,0,0,.05),0 18px 44px rgba(0,0,0,.07);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(720px 420px at 12% -8%, rgba(255,138,42,.13) 0%, transparent 58%),
+      radial-gradient(760px 440px at 104% 4%, rgba(255,180,90,.10) 0%, transparent 54%),
+      radial-gradient(640px 380px at 85% 110%, rgba(255,110,20,.08) 0%, transparent 55%),
+      linear-gradient(180deg,#f8f7f9 0%,#f0eef2 100%);
+    -webkit-font-smoothing:antialiased;
+    user-select:none;overflow-y:auto;overflow-x:hidden;
+  }
+  .wrap{padding:18px 20px 14px;display:flex;flex-direction:column;min-height:100vh;height:auto;gap:12px}
+
+  /* ---------- 头部 ---------- */
+  header{display:flex;align-items:center;gap:13px}
+  .logo{
+    width:44px;height:44px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(160deg,#241f1c 0%,#12100f 100%);
+    display:grid;place-items:center;color:#fff;
+    box-shadow:0 6px 16px rgba(255,138,42,.22), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .logo svg{width:27px;height:27px;display:block}
+  .hd-text{flex:1;min-width:0}
+  h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.2px}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#d1d1d6;flex:0 0 auto}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(52,199,89,.18)}
+  .lang{
+    flex:0 0 auto;padding:6px 12px;border-radius:99px;cursor:pointer;transition:.15s;
+    background:rgba(0,0,0,.05);border:1px solid var(--brd-soft);
+    font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.3px;
+  }
+  .lang:hover{background:rgba(0,0,0,.09);color:var(--text)}
+  .lang:active{transform:scale(.96)}
+
+  /* ---------- 卡片 ---------- */
+  .card{
+    background:var(--card);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+    backdrop-filter:blur(24px) saturate(180%);
+    border:1px solid var(--brd);border-radius:var(--radius);
+    padding:15px;box-shadow:var(--shadow);
+  }
+  .label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:11px}
+
+  /* ---------- 地址 ---------- */
+  .url{
+    display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,.9);border:1px solid var(--brd-soft);border-radius:12px;
+    padding:12px 14px;
+  }
+  .url .u{flex:1;min-width:0;font-family:"SF Mono",ui-monospace,Consolas,Menlo,monospace;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text}
+  .url .u.empty{color:var(--muted);font-weight:500}
+  .rowbtns{display:flex;gap:8px;margin-top:11px}
+  .btn{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 12px;border:0;border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;
+    background:rgba(0,0,0,.05);color:var(--text);
+  }
+  .btn:hover{background:rgba(0,0,0,.09)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(0,113,227,.28)}
+  .btn.primary:hover{background:var(--accent-h)}
+  .btn.danger{background:rgba(255,59,48,.12);color:var(--err)}
+  .btn.danger:hover{background:rgba(255,59,48,.2)}
+  .btn:disabled{opacity:.45;pointer-events:none}
+  .btn.small{flex:0 0 auto;padding:9px 14px}
+
+  /* ---------- 防火墙警告条 ---------- */
+  .fwwrap{
+    display:none;gap:11px;align-items:flex-start;
+    background:rgba(255,149,0,.10);border:1px solid rgba(255,149,0,.34);
+    border-radius:14px;padding:12px 13px;
+  }
+  .fwwrap.show{display:flex}
+  .fwwrap .ico{flex:0 0 auto;width:20px;height:20px;color:#ff9500;margin-top:1px}
+  .fwwrap .ico svg{width:20px;height:20px;display:block}
+  .fwwrap .body{flex:1;min-width:0}
+  .fwwrap .ttl{font-size:13px;font-weight:700;color:#8a5a00;line-height:1.4}
+  .fwwrap .desc{font-size:12px;color:#a06a10;line-height:1.6;margin-top:3px}
+  .fwwrap .act{margin-top:9px;display:flex;gap:8px}
+  .fwwrap .act .btn{flex:0 0 auto;padding:8px 15px;font-size:12.5px;background:#ff9500;color:#fff}
+  .fwwrap .act .btn:hover{background:#ffa726}
+  .fwwrap .act .btn.ghost{background:rgba(255,149,0,.14);color:#8a5a00}
+  .fwwrap .act .btn.ghost:hover{background:rgba(255,149,0,.22)}
+  .fwwrap .dots{display:inline-block;width:11px;text-align:left}
+
+  /* ---------- 二维码 ---------- */
+  .qrrow{display:flex;gap:14px;align-items:center;margin-top:14px}
+  .qrimg{flex:0 0 auto;width:94px;height:94px;border-radius:14px;background:#fff;padding:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.06)}
+  .qrimg img{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:2px}
+  .qrtext{flex:1;min-width:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+  .qrtext b{color:var(--text);font-weight:600}
+
+  /* ---------- 设置 ---------- */
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0}
+  .set-row + .set-row{border-top:1px solid var(--brd-soft)}
+  .set-label{font-size:13.5px;font-weight:500}
+  .set-label .d{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400}
+  .switch{position:relative;width:42px;height:25px;flex:0 0 auto}
+  .switch input{display:none}
+  .switch .track{position:absolute;inset:0;border-radius:99px;background:rgba(0,0,0,.16);transition:.25s;cursor:pointer}
+  .switch .track:before{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  .switch input:checked + .track{background:var(--ok)}
+  .switch input:checked + .track:before{transform:translateX(17px)}
+  .port-input{
+    width:84px;padding:8px 10px;border-radius:10px;border:1px solid var(--brd);background:#fff;
+    color:var(--text);font-size:13px;font-family:"SF Mono",ui-monospace,Consolas,monospace;text-align:center;
+  }
+  .port-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,113,227,.14)}
+
+  /* ---------- 文件列表 ---------- */
+  .files{flex:0 0 auto;display:flex;flex-direction:column}
+  .files-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .search{
+    display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.8);border:1px solid var(--brd-soft);
+    border-radius:10px;padding:7px 11px;flex:1;max-width:220px;
+  }
+  .search svg{width:14px;height:14px;color:var(--muted);flex:0 0 auto}
+  .search input{flex:1;min-width:0;border:0;background:none;font-size:12.5px;color:var(--text);outline:none;font-family:inherit}
+  .search input::placeholder{color:#b0b0b6}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{
+    padding:5px 12px;border-radius:99px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.15s;
+    background:rgba(0,0,0,.05);color:var(--muted);border:1px solid transparent;
+  }
+  .chip:hover{background:rgba(0,0,0,.09)}
+  .chip.active{background:var(--accent);color:#fff;box-shadow:0 3px 8px rgba(0,113,227,.25)}
+  .list{max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:3px}
+  .list::-webkit-scrollbar{width:6px}
+  .list::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:99px}
+  .empty{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 0}
+  .empty .big{font-size:30px;margin-bottom:8px;opacity:.7}
+
+  .item{display:flex;align-items:center;gap:11px;padding:9px 11px;background:rgba(255,255,255,.8);border:1px solid var(--brd-soft);border-radius:12px;transition:.14s}
+  .item:hover{background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+  .fi{width:38px;height:38px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;font-size:16px}
+  .fi.image{background:rgba(0,113,227,.1)}
+  .fi.video{background:rgba(175,82,222,.12)}
+  .fi.audio{background:rgba(255,45,85,.1)}
+  .fi.archive{background:rgba(255,149,0,.14)}
+  .fi.document{background:rgba(52,199,89,.12)}
+  .fi.text{background:rgba(90,200,250,.14)}
+  .fi.app{background:rgba(0,0,0,.06)}
+  .fi.font{background:rgba(255,204,0,.14)}
+  .fi.other{background:rgba(0,0,0,.06)}
+  .fi .ext{
+    font-size:10px;font-weight:800;letter-spacing:.3px;color:#fff;
+    background:rgba(0,0,0,.28);border-radius:5px;padding:1px 5px;
+    max-width:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;
+  }
+  .item .info{flex:1;min-width:0}
+  .item .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+  .badge{
+    font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:5px;letter-spacing:.3px;text-transform:uppercase;
+  }
+  .badge.image{background:rgba(0,113,227,.12);color:#0071e3}
+  .badge.video{background:rgba(175,82,222,.14);color:#8946d8}
+  .badge.audio{background:rgba(255,45,85,.12);color:#e22d54}
+  .badge.archive{background:rgba(255,149,0,.16);color:#c96a00}
+  .badge.document{background:rgba(52,199,89,.14);color:#1f9d4c}
+  .badge.text{background:rgba(0,170,220,.14);color:#0093bb}
+  .badge.app{background:rgba(0,0,0,.07);color:#666}
+  .badge.font{background:rgba(255,204,0,.16);color:#b08900}
+  .badge.other{background:rgba(0,0,0,.07);color:#666}
+  .item .acts{display:flex;gap:4px;flex:0 0 auto}
+  .iconbtn{
+    width:28px;height:28px;border:0;border-radius:8px;cursor:pointer;background:rgba(0,0,0,.04);
+    display:grid;place-items:center;color:var(--muted);transition:.13s;
+  }
+  .iconbtn:hover{background:rgba(0,0,0,.09);color:var(--text)}
+  .iconbtn.del:hover{background:rgba(255,59,48,.14);color:var(--err)}
+  .iconbtn svg{width:14px;height:14px}
+  .count{font-size:11.5px;color:var(--muted)}
+
+  footer{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.5;padding:2px 0 0}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    padding:11px 20px;border-radius:13px;font-size:13px;font-weight:600;
+    background:rgba(29,29,31,.92);color:#fff;backdrop-filter:blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.22s;z-index:99;max-width:88%;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 48 48" fill="none">
+        <defs>
+          <linearGradient id="llg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffe6c7"/>
+            <stop offset="55%" stop-color="#ffb066"/>
+            <stop offset="100%" stop-color="#ff8a2a"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="8" width="15" height="15" rx="4.5" stroke="url(#llg)" stroke-width="3.4"/>
+        <rect x="27" y="25" width="15" height="15" rx="4.5" stroke="url(#llg)" stroke-width="3.4"/>
+        <path d="M25.5 13.2c4.2-.6 7.3.6 8.6 3.2" stroke="url(#llg)" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M23 34.8c-4.2.6-7.3-.6-8.6-3.2" stroke="url(#llg)" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="hd-text">
+      <h1>Local Link</h1>
+      <div class="sub"><span class="dot" id="dot"></span><span id="statusText" data-i18n="starting">正在启动…</span></div>
+    </div>
+    <button class="lang" id="btnLang" title="Switch language / 切换语言">EN</button>
+  </header>
+
+  <div class="card">
+    <div class="label" data-i18n="lanAddr">手机访问地址</div>
+    <div class="url"><span class="u empty" id="urlText">—</span></div>
+    <div class="rowbtns">
+      <button class="btn primary" id="btnCopy" data-i18n="copyAddr">复制地址</button>
+      <button class="btn" id="btnPreview" data-i18n="openPage">打开页面</button>
+      <button class="btn" id="btnFolder" data-i18n="openFolder">打开文件夹</button>
+    </div>
+    <div class="qrrow">
+      <div class="qrimg"><img id="qrimg" alt=""></div>
+      <div class="qrtext" id="qrHint"></div>
+    </div>
+  </div>
+
+  <div class="fwwrap" id="fwWrap">
+    <div class="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 3.6 6.4v5.2c0 4.6 3.5 8.3 8.4 9.4 4.9-1.1 8.4-4.8 8.4-9.4V6.4L12 3Z"/>
+        <path d="M12 8.6v4.2"/><path d="M12 16.2h.01"/>
+      </svg>
+    </div>
+    <div class="body">
+      <div class="ttl" id="fwTtl">Windows 防火墙挡住了手机访问</div>
+      <div class="desc" id="fwDesc">本机能打开、手机打不开，通常是防火墙拦的。放行后手机才能连上。</div>
+      <div class="act">
+        <button class="btn" id="btnFwAllow">立即放行</button>
+        <button class="btn ghost" id="btnFwRecheck">重新检测</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card files">
+    <div class="files-head">
+      <span class="label" style="margin:0" data-i18n="received">已接收文件</span>
+      <span class="count" id="fileCount"></span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="text" data-i18n-ph="searchPh" placeholder="搜索文件名…">
+    </div>
+    <div class="list" id="list" style="margin-top:10px"><div class="empty"><div class="big">📭</div><span data-i18n="noFiles">还没有文件</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="label" data-i18n="settings">设置</div>
+    <div class="set-row">
+      <div class="set-label"><span data-i18n="shareFolder">共享文件夹</span>
+        <div class="d" id="dirText">—</div>
+      </div>
+      <button class="btn small" id="btnChoose" data-i18n="change">更改</button>
+    </div>
+    <div class="set-row">
+      <div class="set-label"><span data-i18n="accessCode">访问码</span>
+        <div class="d" id="tokenText">—</div>
+      </div>
+      <button class="btn small" id="btnToken" data-i18n="regenerate">重新生成</button>
+    </div>
+    <div class="set-row">
+      <div class="set-label"><span data-i18n="port">端口</span>
+        <div class="d" data-i18n="portHint">默认 8787，被占用会自动 +1</div>
+      </div>
+      <input class="port-input" id="portInput" value="8787" inputmode="numeric">
+    </div>
+    <div class="set-row">
+      <div class="set-label" data-i18n="autoLaunch">开机自动启动</div>
+      <label class="switch"><input type="checkbox" id="autoLaunch"><span class="track"></span></label>
+    </div>
+    <div class="set-row">
+      <div class="set-label" data-i18n="serviceSwitch">服务开关</div>
+      <button class="btn small danger" id="btnStop" data-i18n="stop">停止</button>
+    </div>
+  </div>
+
+  <footer><span data-i18n="footerHint">关闭窗口会最小化到系统托盘</span> · v<span id="ver">0.0.0</span></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="desktop-ui.js"></script>
+</body>
+</html>

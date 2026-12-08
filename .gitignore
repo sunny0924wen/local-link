@@ -1,0 +1,27 @@
+# 依赖
+node_modules/
+
+# 打包产物（可执行文件不进仓库，用 GitHub Releases 分发）
+dist/
+out/
+release/
+
+# 用户上传的文件（本机运行时产生，不进仓库）
+shared/
+LocalLink-shared/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# 测试与临时文件
+tmp-test/
+tmp_*.py
+tmp_*.png
+tmp-*
+verify-*.js
+*.part
